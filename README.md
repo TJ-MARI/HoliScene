@@ -1,6 +1,6 @@
 # HoliScene
 
-[Project page](https://tj-mari.github.io/HoliScene-mainpage/) · [Model weights](https://huggingface.co/onegood/HoliScene) · [Dataset](https://huggingface.co/datasets/onegood/HoliScene-Dataset) · [Quick start](#quick-start)
+[Project page](https://tj-mari.github.io/HoliScene-mainpage/) · [Model weights](https://huggingface.co/onegood/HoliScene) · [Dataset](https://huggingface.co/datasets/onegood/HoliScene-Data) · [Quick start](#quick-start)
 
 HoliScene generates a 512 × 512 image from a text prompt, reference views and a target 3D pose for each object. You can place several objects in one scene, control which appears in front and keep visually similar objects distinct.
 
@@ -16,11 +16,13 @@ Each reference image is paired with the target pose beside it. In the result, th
 
 - [x] [Interactive project page](https://tj-mari.github.io/HoliScene-mainpage/)
 - [x] Inference code and [runnable example](examples/oak/case.json) in this repository
-- [ ] Public access to the HoliScene LoRA weights
-- [ ] Public access to the HoliScene dataset
+- [x] [HoliScene LoRA weights](https://huggingface.co/onegood/HoliScene) on Hugging Face
+- [x] [HoliScene dataset](https://huggingface.co/datasets/onegood/HoliScene-Data) on Hugging Face
 - [ ] Training code in a future release
 
-The model and dataset links currently require access to the respective Hugging Face repositories. **The bundled example works without the dataset.** You can check the inputs on CPU before obtaining any weights.
+**The bundled example works without the dataset.** You can check its inputs on CPU before downloading weights.
+
+For each HoliScene download, sign in to Hugging Face, open the relevant link above and accept the research terms. Access is granted automatically. The base model has a separate access request.
 
 ## Quick start
 
@@ -104,7 +106,15 @@ Use 512 × 512 RGB or RGBA PNGs. Fully transparent pixels are cleared. The three
 
 ### Use a HoliScene dataset record
 
-The [dataset](https://huggingface.co/datasets/onegood/HoliScene-Dataset) includes layout annotations, rendered reference views and pose-augmented images. The layout index inventories available annotations, including layouts without a usable reference pair. Only pose variants include scene images. The original scene photographs are omitted.
+The [dataset](https://huggingface.co/datasets/onegood/HoliScene-Data) includes layout annotations, rendered reference views and pose-augmented images. The layout index inventories available annotations, including layouts without a usable reference pair. Only pose variants include scene images. The original scene photographs are omitted.
+
+To fetch just the example and its terms after signing in and accepting the dataset agreement, run the following from the inference directory.
+
+```bash
+hf download onegood/HoliScene-Data --repo-type dataset --include "example/*" "3D-FUTURE.txt" "README.md" --local-dir ../HoliScene-data
+```
+
+For the full download, run `sha256sum --check SHA256SUMS` in the dataset root. Use `scenes.csv` and `assets.csv` to locate each record and view. Extract the required `.tar.xz` and `.tar` archives into the same directory, or read either format with Python's `tarfile.open(path, "r:*")`.
 
 1. Start with the self-contained `example/` folder in the dataset. Open its JSON file under `records/` and select objects that have both an `asset` and a nonempty `cuboid_xywh`. Use each object's `cuboid` as its target.
 2. Find the asset under `references/`. Pair `rgb.png` and `cuboid.png` from the same view as `image` and `pose`.
