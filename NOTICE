@@ -1,0 +1,13 @@
+HoliScene inference
+
+Portions of the pipeline and attention implementation are adapted from
+OminiControl by Zhenxiong Tan and collaborators, and from Hugging Face
+Diffusers by the Hugging Face team and contributors. HoliScene adds the
+scene loader, object-aware attention and per-object 3D coordinate routing.
+
+https://github.com/Yuanshi9815/OminiControl
+https://github.com/huggingface/diffusers
+See LICENSE for the Apache License, Version 2.0, applicable to these sources.
+
+The separate adapter and base model are covered by the FLUX.1 [dev]
+Non-Commercial License. Example material has separate source terms in README.md.

@@ -1,0 +1,27 @@
+{
+  "prompt": "Catalogue photograph of two overlapping pieces of furniture. A single oak dining chair on the left, viewed from the front, with a curved back and a round off-white cushion. A white one-drawer nightstand with a brass ring pull on the right. Light grey seamless backdrop. Soft diffuse light and short shadows.",
+  "back_to_front": [
+    0,
+    1
+  ],
+  "objects": [
+    {
+      "target": "object0_target.png",
+      "views": [
+        {
+          "image": "object0_view0.png",
+          "pose": "object0_pose0.png"
+        }
+      ]
+    },
+    {
+      "target": "object1_target.png",
+      "views": [
+        {
+          "image": "object1_view0.png",
+          "pose": "object1_pose0.png"
+        }
+      ]
+    }
+  ]
+}
