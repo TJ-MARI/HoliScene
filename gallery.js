@@ -6,7 +6,7 @@
   const local = location.protocol === "file:" ? {
     code: "../02_inference/README.md",
     model: "../03_model/README.md",
-    dataset: "../04_dataset/README.md"
+    dataset: "../04_dataset_clean/README.md"
   } : {}
 
   document.querySelectorAll("[data-link]").forEach(anchor => {
