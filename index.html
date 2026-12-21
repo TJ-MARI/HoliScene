@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HoliScene · Personalized multi-subject image generation</title>
+  <meta name="description" content="HoliScene generates scenes with multiple subjects from reference images, a text prompt and 3D boxes. Explore appearance, pose and subject count.">
+  <meta name="theme-color" content="#fcfbf7">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="links.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body id="top">
+  <svg aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg">
+    <symbol viewBox="0 0 24 24" id="out"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol viewBox="0 0 24 24" id="close"><path d="M5 5 19 19M5 19 19 5"/></symbol>
+    <symbol viewBox="0 0 24 24" id="expand"><path d="M14 4h6v6m-10 10H4v-6m10-4 6-6M4 20l6-6"/></symbol>
+    <symbol viewBox="0 0 24 24" id="grid"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol viewBox="0 0 24 24" id="back"><path d="m4 12 8-8 8 8M12 4v16"/></symbol>
+    <symbol viewBox="0 0 24 24" id="code"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol>
+    <symbol viewBox="0 0 24 24" id="model"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol viewBox="0 0 24 24" id="data"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></symbol>
+    <symbol viewBox="0 0 24 24" id="rotate"><path d="M6 6.7C3.6 7.7 2 9.2 2 11c0 3.2 4.5 5.7 10 5.7S22 14.2 22 11c0-1.8-1.6-3.3-4-4.3M8 13l4 3.7-4 3.6M12 3v6"/></symbol>
+    <symbol viewBox="0 0 24 24" id="compare-icon"><path d="M12 3v18M3 6h6v12H3zM15 6h6v12h-6z"/></symbol>
+  </svg>
+  <a class="skip" href="#task">Skip to content</a>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="#top"><img src="mark.svg" alt="" width="36" height="34">HoliScene</a>
+      <nav class="sections" aria-label="Examples">
+        <a href="#personalization">Personalization</a>
+        <a href="#pose">Pose<span class="wide">&nbsp;control</span></a>
+        <a href="#count"><span class="wide">Multi-subject</span><span class="compact">Subjects</span></a>
+        <a href="#objects">Gallery</a>
+      </nav>
+      <nav class="links" aria-label="Research resources">
+        <a data-link="paper" hidden>Paper<svg><use href="#out"/></svg></a>
+        <a data-link="code" href="#resources">Code<svg><use href="#out"/></svg></a>
+        <a data-link="model" href="#resources">Model<svg><use href="#out"/></svg></a>
+        <a data-link="dataset" href="#resources">Dataset<svg><use href="#out"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="wrap hero" id="task" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="kicker">Personalized multi-subject generation</p>
+        <h1 id="title">Holi<em>Scene</em></h1>
+        <p class="lede">HoliScene brings objects from reference images into one scene while preserving their distinct appearances. A 3D box sets each object’s position, orientation and size.</p>
+      </div>
+      <div class="hero-inputs">
+        <div class="eyeline">
+          <span>Reference images</span>
+          <button class="subtle" id="open-refs" aria-haspopup="dialog"><svg><use href="#grid"/></svg>All 12 views</button>
+        </div>
+        <div class="reference-row">
+          <figure>
+            <button class="image" data-zoom aria-haspopup="dialog"><img src="media/lounge/item-2.png" alt="Reference sofa with blue cushions"></button>
+            <figcaption>Sofa</figcaption>
+          </figure>
+          <figure>
+            <button class="image" data-zoom aria-haspopup="dialog"><img src="media/lounge/item-3.png" alt="Reference coffee table with a rectangular wood top"></button>
+            <figcaption>Coffee table</figcaption>
+          </figure>
+          <figure>
+            <button class="image" data-zoom aria-haspopup="dialog"><img src="media/lounge/item-1.png" alt="Reference armchair with a dark frame"></button>
+            <figcaption>Armchair</figcaption>
+          </figure>
+        </div>
+        <div class="input-pair">
+          <div>
+            <p class="label">Text prompt · excerpt</p>
+            <p class="quote">“…Light wood flooring, soft natural daylight. Cream sofa with blue cushions, dark framed armchair, rectangular wood coffee table.”</p>
+          </div>
+          <figure>
+            <button class="image" data-zoom aria-haspopup="dialog"><img id="task-pose" src="media/lounge/pose-3.png" alt="Target pose for the sofa, coffee table and armchair"></button>
+            <figcaption>Target pose</figcaption>
+          </figure>
+        </div>
+      </div>
+      <figure class="hero-result">
+        <div class="eyeline">Generated scene<span class="muted">3 objects · 1 scene</span></div>
+        <button class="image large" data-zoom aria-haspopup="dialog">
+          <img id="task-output" src="media/lounge/scene-3.png" fetchpriority="high" alt="A sunlit living room with the three reference objects">
+          <span class="zoom"><svg><use href="#expand"/></svg></span>
+        </button>
+        <figcaption class="tip">The prompt describes the room. Look for the sofa’s blue cushions, the wooden tabletop and the dark frame of the armchair.</figcaption>
+      </figure>
+    </section>
+    <noscript><p class="wrap">Enable JavaScript to change the examples and enlarge images. The initial scenes are shown below.</p></noscript>
+
+    <section class="block tinted" id="personalization" aria-labelledby="identity-title">
+      <div class="wrap">
+        <div class="intro">
+          <div>
+            <p class="kicker">01 &nbsp;/&nbsp; Personalization</p>
+            <h2 id="identity-title">Similar sofas, distinct details</h2>
+          </div>
+          <div class="tabs" id="subjects" role="group" aria-label="Pair of similar subjects">
+            <button data-value="sofas" aria-pressed="true">Sofas</button>
+            <button data-value="beds" aria-pressed="false">Beds</button>
+            <button data-value="tables" aria-pressed="false">Tables</button>
+          </div>
+        </div>
+        <p class="description" id="identity-description">Switch the sofa on the right. The left sofa’s reference views, camera, prompt and seed stay fixed.</p>
+        <div class="identity-layout">
+          <div class="identity-inputs">
+            <div class="identity-reference">
+              <button class="image" data-zoom aria-haspopup="dialog">
+                <img id="left-ref" loading="lazy" src="media/identity/sofa-plain-3.png" alt="Left sofa reference">
+              </button>
+              <div><h3 id="left-label">A &nbsp;/&nbsp; Left sofa · fixed</h3><p id="left-detail">Three plain back cushions, with no decorative pillows.</p></div>
+            </div>
+            <div class="identity-right">
+              <div class="eyeline">
+                <h3 id="right-label">B &nbsp;/&nbsp; Choose the right sofa</h3>
+                <button class="subtle" id="identity-views" aria-haspopup="dialog"><svg><use href="#grid"/></svg>All 8 views</button>
+              </div>
+              <div class="reference-row" id="sofa-choices" role="group" aria-labelledby="right-label">
+                <button data-value="red" aria-pressed="false"><img loading="lazy" src="media/identity/sofa-red-1.png" alt="">Red</button>
+                <button data-value="tufted" aria-pressed="false"><img loading="lazy" src="media/identity/sofa-tufted-2.png" alt="">Tufted</button>
+                <button data-value="pillows" aria-pressed="true"><img loading="lazy" src="media/identity/sofa-pillows-4.png" alt="">With pillows</button>
+              </div>
+              <div class="identity-reference" id="fixed-pair" hidden>
+                <button class="image" data-zoom aria-haspopup="dialog"><img id="right-ref" loading="lazy" src="media/identity/bed-plain-2.png" alt="Right bed reference"></button>
+                <p id="right-detail"></p>
+              </div>
+            </div>
+            <div class="input-pair">
+              <div>
+                <p class="label">Text prompt</p>
+                <p class="quote" id="identity-prompt">“A realistic photograph of a modern living room with two sofas, a light wood floor and soft daylight.”</p>
+              </div>
+              <figure>
+                <button class="image joint" data-zoom aria-haspopup="dialog" aria-label="Enlarge both target poses">
+                  <img id="left-pose" loading="lazy" src="media/identity/sofa-plain-pose.png" alt="Target pose of the left sofa">
+                  <img id="right-pose" loading="lazy" src="media/identity/sofa-pillows-pose.png" alt="Target pose of the right sofa">
+                </button>
+                <figcaption>Target pose</figcaption>
+              </figure>
+            </div>
+          </div>
+          <figure class="identity-result">
+            <button class="image large" data-zoom aria-haspopup="dialog">
+              <img id="identity-output" loading="lazy" src="media/identity/sofas-pillows.png" alt="Two cream sofas, with throw pillows only on the right">
+              <span class="zoom"><svg><use href="#expand"/></svg></span>
+            </button>
+            <figcaption class="tip" id="identity-tip" aria-live="polite">Only the sofa on the right has the rust and cream throw pillows. The prompt never mentions them.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="block wrap" id="pose" aria-labelledby="pose-title">
+      <div class="intro">
+        <div>
+          <p class="kicker">02 &nbsp;/&nbsp; Pose control</p>
+          <h2 id="pose-title">Turn the chair or resize the sofa</h2>
+        </div>
+        <div class="tabs" role="group" aria-label="Pose control" id="mode">
+          <button data-value="chair" aria-pressed="true"><svg><use href="#rotate"/></svg>Rotate chair</button>
+          <button data-value="sofa" aria-pressed="false"><svg><use href="#expand"/></svg>Resize sofa</button>
+        </div>
+      </div>
+      <p class="description">Move the slider to compare nine settings. The reference views stay fixed as the selected object changes.</p>
+      <div class="pose-layout">
+        <div class="experiment">
+          <div class="eyeline">
+            <label id="mode-label" for="amount">Armchair rotation</label>
+            <output id="setting" for="amount">0°</output>
+          </div>
+          <div class="slider">
+            <span id="low">−40°</span>
+            <input id="amount" type="range" min="0" max="8" step="1" value="4" aria-valuetext="0 degrees">
+            <span id="high">+40°</span>
+          </div>
+        </div>
+        <figure class="pose-input">
+          <button class="image" data-zoom aria-haspopup="dialog"><img id="pose-control" loading="lazy" src="media/chair/4-pose.png" alt="Target cuboids for the sofa, table and armchair"></button>
+          <figcaption>Target pose</figcaption>
+        </figure>
+        <figure class="pose-result">
+          <button class="image large" data-zoom aria-haspopup="dialog">
+            <img id="pose-output" loading="lazy" src="media/chair/4.jpg" alt="Living room with the armchair at its original angle">
+            <span class="zoom"><svg><use href="#expand"/></svg></span>
+          </button>
+          <figcaption>Generated scene</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="dark block" id="occlusion" aria-labelledby="occ-title">
+      <div class="wrap">
+        <p class="kicker">02 &nbsp;/&nbsp; Pose control &nbsp;·&nbsp; Local occlusion</p>
+        <h2 id="occ-title">Which object is in front?</h2>
+        <p class="description">The chair stays fixed. Moving the nightstand 42 cm toward the camera changes which surface hides the other.</p>
+        <div class="occlusion-pair">
+          <div class="occlusion-scene">
+            <button class="image" data-zoom aria-haspopup="dialog"><img loading="lazy" src="media/overlap/start.png" alt="Wooden chair beside a white nightstand in its original position"></button>
+            <div>
+              <h3>A &nbsp;/&nbsp; Start</h3>
+              <button class="image" data-zoom aria-haspopup="dialog"><img loading="lazy" src="media/overlap/start-pose.png" alt="Target pose before moving the nightstand"></button>
+              <p>Target pose</p>
+            </div>
+          </div>
+          <div class="occlusion-scene">
+            <button class="image" data-zoom aria-haspopup="dialog"><img loading="lazy" src="media/overlap/closer.png" alt="The white nightstand sits closer to the camera"></button>
+            <div>
+              <h3>B &nbsp;/&nbsp; 42 cm closer</h3>
+              <button class="image" data-zoom aria-haspopup="dialog"><img loading="lazy" src="media/overlap/closer-pose.png" alt="Target pose after moving the nightstand 42 centimeters"></button>
+              <p>Target pose</p>
+            </div>
+          </div>
+          <figure class="detail">
+            <button class="image crop" aria-label="Compare both close-ups, starting position" aria-haspopup="dialog"><img loading="lazy" src="media/overlap/start.png" alt="The chair leg in front of the drawer"></button>
+            <figcaption><b>A</b> The front leg covers the edge of the drawer.</figcaption>
+          </figure>
+          <figure class="detail">
+            <button class="image crop" aria-label="Compare both close-ups, nightstand closer" aria-haspopup="dialog"><img loading="lazy" src="media/overlap/closer.png" alt="The drawer in front of the chair leg"></button>
+            <figcaption><b>B</b> The drawer now hides part of the same leg.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="block tinted" id="count" aria-labelledby="count-title">
+      <div class="wrap">
+        <div class="intro">
+          <div>
+            <p class="kicker">03 &nbsp;/&nbsp; Multi-subject generation</p>
+            <h2 id="count-title">From one subject to seven</h2>
+          </div>
+          <div class="tabs" id="room" role="group" aria-label="Room">
+            <button data-value="lounge" aria-pressed="true">Living room</button>
+            <button data-value="studio" aria-pressed="false">Studio</button>
+          </div>
+        </div>
+        <p class="description">Each step adds one object while keeping the previous objects’ reference images and poses fixed.</p>
+        <div class="count-layout">
+          <div class="steps" id="steps" role="group" aria-label="Number of controlled subjects">
+            <button data-value="1" aria-pressed="false"><b>1</b><span>Armchair</span></button>
+            <button data-value="2" aria-pressed="false"><b>2</b><span>Sofa</span></button>
+            <button data-value="3" aria-pressed="false"><b>3</b><span>Coffee table</span></button>
+            <button data-value="4" aria-pressed="false"><b>4</b><span>Side chair</span></button>
+            <button data-value="5" aria-pressed="false"><b>5</b><span>Side table</span></button>
+            <button data-value="6" aria-pressed="false"><b>6</b><span>Ottoman</span></button>
+            <button data-value="7" aria-pressed="true"><b>7</b><span>Bench</span></button>
+            <button id="compare" data-value="compare" aria-pressed="false"><svg><use href="#compare-icon"/></svg>Compare 6 &amp; 7</button>
+          </div>
+          <div class="count-pane" id="previous" hidden>
+            <div class="eyeline">
+              <h3 id="previous-title">6 subjects</h3>
+              <span class="added" id="previous-item">+ Yellow ottoman</span>
+            </div>
+            <div class="count-grid">
+              <div class="additions">
+                <figure>
+                  <button class="image" data-zoom aria-haspopup="dialog"><img id="prior-ref" loading="lazy" src="media/lounge/item-6.png" alt="Yellow ottoman reference"></button>
+                  <figcaption>Added object</figcaption>
+                </figure>
+                <figure>
+                  <button class="image" data-zoom aria-haspopup="dialog"><img id="prior-pose" loading="lazy" src="media/lounge/pose-6.png" alt="Target pose of 6 objects in the living room"></button>
+                  <figcaption>Target pose</figcaption>
+                </figure>
+              </div>
+              <figure class="count-output">
+                <button class="image large" data-zoom aria-haspopup="dialog">
+                  <img id="prior-scene" loading="lazy" src="media/lounge/scene-6.png" alt="Living room generated with 6 controlled subjects">
+                  <span class="zoom"><svg><use href="#expand"/></svg></span>
+                </button>
+                <figcaption>Generated scene</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="count-pane" id="current">
+            <div class="eyeline">
+              <h3 id="current-title">7 subjects</h3>
+              <span class="added" id="current-item">+ Bench</span>
+            </div>
+            <div class="count-grid">
+              <div class="additions">
+                <figure>
+                  <button class="image" data-zoom aria-haspopup="dialog"><img id="new-ref" loading="lazy" src="media/lounge/item-7.png" alt="Bench reference"></button>
+                  <figcaption>Added object</figcaption>
+                </figure>
+                <figure>
+                  <button class="image" data-zoom aria-haspopup="dialog"><img id="new-pose" loading="lazy" src="media/lounge/pose-7.png" alt="Target pose of 7 objects in the living room"></button>
+                  <figcaption>Target pose</figcaption>
+                </figure>
+              </div>
+              <figure class="count-output">
+                <button class="image large" data-zoom aria-haspopup="dialog">
+                  <img id="new-scene" loading="lazy" src="media/lounge/scene-7.png" alt="Living room generated with 7 controlled subjects">
+                  <span class="zoom"><svg><use href="#expand"/></svg></span>
+                </button>
+                <figcaption>Generated scene</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+        <p class="note" aria-live="polite" id="count-note">Each scene is generated independently. The prompt varies across the sequence. Steps 6 and 7 use the same prompt and seed.</p>
+      </div>
+    </section>
+
+    <section class="block wrap" id="objects" aria-labelledby="gallery-title">
+      <p class="kicker">Gallery</p>
+      <h2 id="gallery-title">Beyond furniture</h2>
+      <p class="description">Compare each result with its target pose. The boxes mark the objects controlled by HoliScene.</p>
+      <div class="objects">
+        <article>
+          <button class="image" data-zoom aria-haspopup="dialog"><img loading="lazy" src="media/objects/bowls.jpg" alt="Three ceramic bowls at two heights on a wooden stand and the floor"></button>
+          <h3>Ceramic bowls</h3>
+          <p>The white bowl sits above the other two.</p>
+          <button class="object-pose" data-zoom aria-haspopup="dialog">
+            <img loading="lazy" src="media/objects/bowls-pose.png" alt="Ceramic bowls target pose">
+            <span>Target pose<small>3 subjects</small></span>
+          </button>
+        </article>
+        <article>
+          <button class="image" data-zoom aria-haspopup="dialog"><img loading="lazy" src="media/objects/stacking.jpg" alt="Colorful stacking toys and a wheeled toy lion"></button>
+          <h3>Stacking toys</h3>
+          <p>Two ring stacks sit beside a lion on wheels.</p>
+          <button class="object-pose" data-zoom aria-haspopup="dialog">
+            <img loading="lazy" src="media/objects/stacking-pose.png" alt="Stacking toys target pose">
+            <span>Target pose<small>3 subjects</small></span>
+          </button>
+        </article>
+        <article>
+          <button class="image" data-zoom aria-haspopup="dialog"><img loading="lazy" src="media/objects/dinosaur.png" alt="A wooden doll beside a dinosaur, its hand over the tail"></button>
+          <h3>Wooden doll and dinosaur</h3>
+          <p>The tail passes behind the wrist and in front of the body.</p>
+          <button class="object-pose" data-zoom aria-haspopup="dialog">
+            <img loading="lazy" src="media/objects/dinosaur-pose.png" alt="Wooden doll and dinosaur target pose">
+            <span>Target pose<small>2 subjects</small></span>
+          </button>
+        </article>
+        <article>
+          <button class="image" data-zoom aria-haspopup="dialog"><img loading="lazy" src="media/objects/backpacks.jpg" alt="Three patterned backpacks viewed from above"></button>
+          <h3>Printed backpacks</h3>
+          <p>Three pale backpacks carry different prints.</p>
+          <button class="object-pose" data-zoom aria-haspopup="dialog">
+            <img loading="lazy" src="media/objects/backpacks-pose.png" alt="Printed backpacks target pose">
+            <span>Target pose<small>3 subjects</small></span>
+          </button>
+        </article>
+      </div>
+    </section>
+    <section class="wrap resources block" id="resources" aria-labelledby="res-title">
+      <p class="kicker">Resources</p>
+      <h2 id="res-title">Explore HoliScene</h2>
+      <p class="description">These examples are precomputed. The inference package includes a furniture example with its inputs and output.</p>
+      <div class="resource-list">
+        <a data-link="code"><svg><use href="#code"/></svg><span><strong>Code</strong>Inference and example</span><svg><use href="#out"/></svg></a>
+        <a data-link="model"><svg><use href="#model"/></svg><span><strong>Model</strong>LoRA weights</span><svg><use href="#out"/></svg></a>
+        <a data-link="dataset"><svg><use href="#data"/></svg><span><strong>Dataset</strong>Data and usage notes</span><svg><use href="#out"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="footer-title"><a class="brand" href="#top"><img src="mark.svg" alt="" width="32" height="30">HoliScene</a><a href="#top">Back to top <svg><use href="#back"/></svg></a></div>
+      <p>HoliScene uses FLUX.1&nbsp;[dev] by Black Forest Labs. See the <a href="https://huggingface.co/black-forest-labs/FLUX.1-dev/blob/main/LICENSE.md">model license</a>. The generated scenes on this page are AI outputs.</p>
+      <p>Furniture examples use views and pose controls derived from <a href="https://tianchi.aliyun.com/specials/promotion/Dataset">3D-FUTURE</a> (<a href="https://doi.org/10.1007/s11263-021-01534-z">Fu et al., IJCV 2021</a>), provided by Taobao (China) Software Co., Ltd. Scientific research only. The <a href="https://terms.alicdn.com/legal-agreement/terms/suit_bu1_taobao/suit_bu1_taobao202004171629_62372.html">3D-FUTURE agreement</a> (<a href="3D-FUTURE.txt">local copy</a>) prohibits commercial use, external services and distribution of the original dataset. When sharing permitted derivatives, credit the source, keep the agreement and copyright notices, and require recipients to follow the same terms.</p>
+      <p>The toy and everyday object examples use <a href="https://goo.gle/scanned-objects">Google Scanned Objects</a> by Google (<a href="https://arxiv.org/abs/2204.11918">dataset paper</a>) under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We rendered and cropped reference views, constructed pose controls and generated new scenes.</p>
+    </div>
+  </footer>
+  <dialog id="viewer" aria-labelledby="view-title">
+    <div class="viewer-head">
+      <h3 id="view-title">Image</h3>
+      <button class="dismiss" aria-label="Close viewer" autofocus><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="view-body"></div>
+  </dialog>
+</body>
+</html>
